@@ -33,3 +33,9 @@ This custom rule detects repeated Windows authentication failures originating fr
 ### Purpose
 
 To identify repeated authentication failures from a single source IP and automatically initiate a defensive response through Wazuh Active Response.
+
+### Detection Scope
+
+This rule detects repeated Windows authentication failures from the same source IP address. It does not independently confirm that every failed login originated from an RDP connection.
+
+Sysmon network connection events (Event ID 3), showing connections to destination port 3389, provide additional evidence supporting the RDP context of this lab.
