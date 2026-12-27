@@ -16,6 +16,54 @@ The lab consists of three main systems.
 | Windows 10 | Monitored endpoint | 192.168.0.108 |
 | Ubuntu WSL | Wazuh Manager | Host environment |
 
+## 2.1 Lab Architecture Diagram
+
+The following diagram illustrates the lab environment, event collection flow, detection process, and automated response.
+
+```mermaid
+flowchart TD
+    A["Kali Linux<br/>Test Source<br/>192.168.0.113"]
+
+    B["Windows 10<br/>Monitored Endpoint<br/>192.168.0.108"]
+
+    C["Sysmon<br/>Network Telemetry"]
+
+    D["Windows Security<br/>Event Logs"]
+
+    E["Wazuh Windows Agent"]
+
+    F["Ubuntu WSL<br/>Wazuh Manager 4.14.5"]
+
+    G["Custom Wazuh Rule<br/>100100"]
+
+    H["Wazuh Active Response<br/>netsh"]
+
+    I["Windows Defender Firewall<br/>Temporary IP Block"]
+
+    A -->|"RDP test traffic"| B
+    B --> C
+    B --> D
+    C --> E
+    D --> E
+    E -->|"Security telemetry"| F
+    F --> G
+    G -->|"Rule 100100 triggered"| H
+    H -->|"Local response"| I
+    I -->|"Blocks source IP for 300 seconds"| A
+```
+
+### Architecture Explanation
+
+1. **Kali Linux:** Acts as the test source in the isolated lab.
+2. **Windows 10:** Acts as the monitored endpoint.
+3. **Sysmon:** Provides network connection telemetry.
+4. **Windows Security Logs:** Record authentication-related events.
+5. **Wazuh Agent:** Collects and forwards endpoint events.
+6. **Ubuntu WSL:** Hosts the Wazuh Manager.
+7. **Custom Rule 100100:** Detects five failed authentication events from the same source IP within 60 seconds.
+8. **Active Response:** Invokes the configured `netsh` command.
+9. **Windows Firewall:** Temporarily blocks the detected source IP for 300 seconds.
+
 ### Technologies Used
 
 - Wazuh Manager 4.14.5
